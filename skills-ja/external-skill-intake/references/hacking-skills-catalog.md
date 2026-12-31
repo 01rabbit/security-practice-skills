@@ -10,15 +10,15 @@ SKILL.md数は、取得時にリポジトリ全体にあったファイル数。
 |---|---|---|---|---|---|
 | [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | 20 | 89 | MIT | `b972ad0e90f2` | 2026-11-14 |
 | [mukul975/Anthropic-Cybersecurity-Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills) | 19 | 818 | Apache-2.0 | `80a9124e68d2` | 2026-12-28 |
-| [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) | 17 | 88 | MIT | `62fb146c61d9` | 2026-12-31 |
+| [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) | 17 | 88 | コード: MIT、本文: CC BY 4.0 | `62fb146c61d9` | 2026-12-31 |
 | [SnailSploit/Claude-Red](https://github.com/SnailSploit/Claude-Red) | 15 | 79 | MIT | `6196ba746466` | 2026-11-17 |
 | [shuvonsec/claude-bug-bounty](https://github.com/shuvonsec/claude-bug-bounty) | 8 | 26 | MIT | `82f4512ec432` | 2026-11-12 |
 | [trailofbits/skills](https://github.com/trailofbits/skills) | 6 | 100 | CC BY-SA | `c8b882174a4a` | 2026-12-10 |
 | [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills) | 5 | 12 | MIT | `0e29246660da` | 2026-12-29 |
 | [yaklang/hack-skills](https://github.com/yaklang/hack-skills) | 3 | 103 | MIT | `b10dc8f87bfa` | 2026-12-03 |
-| [wgpsec/AboutSecurity](https://github.com/wgpsec/AboutSecurity) | 3 | 250 | なし | `032ed0cd8469` | 2026-11-16 |
+| [wgpsec/AboutSecurity](https://github.com/wgpsec/AboutSecurity) | 3 | 250 | 文書を確認できず | `032ed0cd8469` | 2026-11-16 |
 | [CyberStrikeus/CyberStrike](https://github.com/CyberStrikeus/CyberStrike) | 2 | 7667 | AGPL | `b5326b029d0b` | 2026-12-30 |
-| [elementalsouls/Claude-OSINT](https://github.com/elementalsouls/Claude-OSINT) | 1 | 10 | MIT | `c359ec1b44d0` | 2026-10-21 |
+| [elementalsouls/Claude-OSINT](https://github.com/elementalsouls/Claude-OSINT) | 1 | 10 | コード: MIT、本文: CC BY 4.0 | `c359ec1b44d0` | 2026-10-21 |
 | [Unclecheng-li/VulnClaw](https://github.com/Unclecheng-li/VulnClaw) | 1 | 50 | MIT | `0b34878f84b0` | 2026-10-05 |
 | [Tencent/AI-Infra-Guard](https://github.com/Tencent/AI-Infra-Guard) | 1 | 21 | Apache-2.0 | `7083fc4d88c9` | 2026-12-30 |
 | [briiirussell/cybersecurity-skills](https://github.com/briiirussell/cybersecurity-skills) | 1 | 42 | MIT | `b19875422c13` | 2026-11-18 |
@@ -27,7 +27,7 @@ SKILL.md数は、取得時にリポジトリ全体にあったファイル数。
 | [samugit83/redamon](https://github.com/samugit83/redamon) | 1 | 23 | MIT | `00d4005daa25` | 2026-12-30 |
 | [jihedbfr-art/cyber-skills](https://github.com/jihedbfr-art/cyber-skills) | 1 | 260 | MIT | `932022b4abdc` | 2026-12-15 |
 
-ライセンスは文書の冒頭から自動で判別した。「なし」は、スキルのフォルダからリポジトリの最上位までにライセンス文書が見つからなかったことを示す。
+ライセンスは文書の冒頭から自動で判別した。「文書を確認できず」は、スキルのフォルダからリポジトリの最上位までにライセンス文書が点検時に見つからなかったことを示す。作者の意図を示すものではないので、利用前に作者へ確認する。
 
 ## 列の意味
 
@@ -58,7 +58,7 @@ SKILL.md数は、取得時にリポジトリ全体にあったファイル数。
 | `skills/bug-bounty` | elementalsouls/Claude-BugHunter | 0 | 1/3 | 1 | ○ |  |
 | `skills/web2-recon` | elementalsouls/Claude-BugHunter | 0 | 1/1 | 0 | ○ |  |
 | `skills/recon-scope-triage` | elementalsouls/Claude-BugHunter | 0 | 0/0 | 0 | ○ | 同名の別会社を除く手順。資産の所有確認に有用 |
-| `skills/triage-validation` | elementalsouls/Claude-BugHunter | 0 | 0/1 | 0 | ○ | 検証の問いは有用。CVSS早見表は9行中4行が計算値と不一致。バグバウンティ前提 |
+| `skills/triage-validation` | elementalsouls/Claude-BugHunter | 0 | 0/1 | 0 | ○ | 検証の問いは有用。バグバウンティ向け。点検したコミットでは、CVSS早見表の4行が計算値と異なるため、値は計算し直す |
 | `skills/report-writing` | shuvonsec/claude-bug-bounty | 0 | 0/1 | 0 | ○ | 前半を確認。バグバウンティの提出文が対象 |
 | `skills/bugcrowd-reporting` | shuvonsec/claude-bug-bounty | 0 | 0/0 | 0 | ○ |  |
 | `.cyberstrike/skill/recon-methodology` | CyberStrikeus/CyberStrike | 0 | 0/0 | 0 | ○ |  |
@@ -195,12 +195,12 @@ SKILL.md数は、取得時にリポジトリ全体にあったファイル数。
 
 | スキルのフォルダ | リポジトリ | コード | 検出 | 外部参照 | 許可 | 備考 |
 |---|---|---|---|---|---|---|
-| `skills/threat-hunting` | zhaoxuya520/reverse-skill | 0 | 0/1 | 2 | ○ | 骨格だけの短い手順。別フォルダの参照に依存 |
+| `skills/threat-hunting` | zhaoxuya520/reverse-skill | 0 | 0/1 | 2 | ○ | 要点を絞った短い手順。詳細は別フォルダの文書を参照する |
 | `skills/digital-forensics` | zhaoxuya520/reverse-skill | 0 | 0/1 | 4 | ○ |  |
 | `skills/generating-forensic-timelines-with-hayabusa` | mukul975/Anthropic-Cybersecurity-Skills | 1 | 0/0 | 0 | － |  |
 | `skills/triaging-security-incident-with-ir-playbook` | mukul975/Anthropic-Cybersecurity-Skills | 2 | 0/1 | 0 | ○ | 一般的な流れの確認向き。接続先や手順書のパスは自環境への置き換えが要る |
 | `skills/threat-intelligence` | zhaoxuya520/reverse-skill | 0 | 1/1 | 3 | ○ |  |
-| `skills/threat-intel/ioc-analysis` | wgpsec/AboutSecurity | 0 | 0/2 | 0 | － | 後半はレッドチームが自分のIOCを減らすための節。書籍の説明と用途が異なる |
+| `skills/threat-intel/ioc-analysis` | wgpsec/AboutSecurity | 0 | 0/2 | 0 | － | 防御側と攻撃側の両方の視点を扱う。書籍の紹介文は防御側だけに触れている |
 
 ## 15. AppSec & Supply Chain
 

@@ -55,20 +55,21 @@ Read SKILL.md, the references, and the scripts, then answer these.
 | Does the description match the content? | Uses in the body that the listing or description does not mention |
 | Does it work alone? | References outside its folder, dependence on other skills, unpinned installs |
 
-An example of a mismatch: the book presents `ioc-analysis` as IOC analysis for threat hunting, but the second half is about how a red team makes its own IOCs harder to find. Installed as a blue team skill, it would mix in unexpected advice.
+An example of why a listing is not enough: the book presents `ioc-analysis` as IOC analysis for threat hunting, while the skill's own description says it covers both the defending and the attacking side. Installed for a blue team on the listing alone, it would mix in unexpected advice.
 
 ### 5. Spot-check technical accuracy
 
 Wrong content damages deliverables even without malice. Pick at least three items from the figures, API details, detection rules, and commands, and check them against a primary source, a calculation, or a running environment.
 
-Errors found during this inspection:
+Examples seen while inspecting public skills. None of them suggests malice, and they occur in well-kept skills too:
 
-- In the CVSS quick reference of `triage-validation`, 4 of 9 rows disagree with the score computed from their own vector (IDOR write is listed as 7.5 and computes to 8.1, for example)
-- A Sigma example in `siem-detection` (briiirussell/cybersecurity-skills, not featured in the book) requires one event to have two different `eventName` values. It passes the syntax check and can never match
+- Scores in a CVSS quick reference disagree with the score computed from the vector in the same row (listed 7.5, computed 8.1, for example)
+- A Sigma example requires one event to have two different `eventName` values. It passes the syntax check and can never match
 
 ### 6. Check the terms of use
 
-- Published work without a license does not state permission to use or modify it. Keep it to personal reference, and ask the author before business use or redistribution
+- Code and text can carry different licenses. Do not stop at `LICENSE`; read other documents such as `LICENSE-CONTENT`, the NOTICE, and the README
+- If no license document is found, the terms for use and modification cannot be confirmed. Keep it to personal reference, and ask the author before business use or redistribution
 - For terms that affect how derivatives are published, such as AGPL or CC BY-SA, check your organization's policy
 - For work use, also confirm that customer data does not reach the skill's scripts or outside services
 
@@ -113,4 +114,4 @@ The scan columns describe specific commits as of 2026-12-31. Only rows with a no
 ## Source
 
 - The Hacking Skills Book (ecapridev, 2026) https://hacking-skills-book.apps.grok.bot/
-- The vetting criteria were rewritten with reference to `agent-supply-chain-audit` in briiirussell/cybersecurity-skills (MIT) and `skill-supply-chain` in zhaoxuya520/reverse-skill (MIT)
+- The vetting criteria were rewritten with reference to `agent-supply-chain-audit` in briiirussell/cybersecurity-skills (MIT, Bri Russell) and `skill-supply-chain` in zhaoxuya520/reverse-skill (MIT)

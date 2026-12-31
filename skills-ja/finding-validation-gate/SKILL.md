@@ -121,4 +121,4 @@ python3 -I scripts/cvss31.py --check report.md
 
 ## 出典
 
-The Hacking Skills Book（ecapridev、2026年）に掲載された elementalsouls/Claude-BugHunter の `triage-validation` と `recon-scope-triage`、同じリポジトリの `evidence-hygiene`（いずれもMIT）を参考に、診断、SOC、AIの出力にも使えるように組み直して書いたもの。元の手順はバグバウンティ向けで、契約した診断とは報告の基準が異なる。CVSSの計算式は FIRST の CVSS v3.1 仕様書による。
+The Hacking Skills Book（ecapridev、2026年）に掲載された elementalsouls/Claude-BugHunter の `triage-validation` と `recon-scope-triage`、同じリポジトリの `evidence-hygiene` を参考に、診断、SOC、AIの出力にも使えるように組み直して書いたもの。参考元の本文は Sachin Sharma / Claude-BugHunter（https://github.com/elementalsouls/Claude-BugHunter ）によるもので、CC BY 4.0（https://creativecommons.org/licenses/by/4.0/ ）で提供されている。選択、再構成、書き直しの変更を加えた。元の手順はバグバウンティ向けで、契約した診断とは報告の基準が異なる。CVSSの計算式は FIRST の CVSS v3.1 仕様書による。

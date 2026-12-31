@@ -72,26 +72,28 @@ def frontmatter(text):
     return fields
 
 
-def find_license(folder, root):
-    """スキル自身から最上位まで遡り、最初に見つかったライセンス文書を返す。"""
+def find_licenses(folder, root):
+    """スキル自身から最上位まで遡り、最も近い階層にあるライセンス文書をすべて返す。コードと文章で条件が異なる場合があるため、1件で止めない。"""
     current = os.path.abspath(folder)
     root = os.path.abspath(root)
     while True:
-        names = sorted(n for n in os.listdir(current) if n.lower().split(".")[0] in LICENSE_NAMES)
-        names.sort(key=lambda n: n.lower().startswith("notice"))
+        names = sorted(n for n in os.listdir(current) if n.lower().startswith(LICENSE_NAMES) and os.path.isfile(os.path.join(current, n)))
         if names:
-            path = os.path.join(current, names[0])
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                head = " ".join(handle.read(3000).split())
-            return {"file": os.path.relpath(path, root), "head": head[:90], "kind": license_kind(head)}
+            return [describe_license(os.path.join(current, name), root) for name in names]
         if current == root or os.path.dirname(current) == current:
-            return None
+            return []
         current = os.path.dirname(current)
+
+
+def describe_license(path, root):
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        head = " ".join(handle.read(3000).split())
+    return {"file": os.path.relpath(path, root), "head": head[:90], "kind": license_kind(head)}
 
 
 def license_kind(text):
     table = [("AGPL", "GNU AFFERO"), ("LGPL", "GNU LESSER"), ("GPL", "GNU GENERAL PUBLIC"), ("Apache-2.0", "Apache License"),
-             ("CC BY-SA", "ShareAlike"), ("CC BY-NC", "NonCommercial"), ("CC BY", "Creative Commons Attribution"),
+             ("CC BY-SA", "ShareAlike"), ("CC BY-NC", "NonCommercial"), ("CC BY", "Attribution 4.0 International"), ("CC BY", "Creative Commons Attribution"),
              ("MIT", "MIT License"), ("MIT", "Permission is hereby granted, free of charge"), ("BSD", "Redistribution and use in source")]
     return next((name for name, key in table if key.lower() in text.lower()), "要確認")
 
@@ -101,7 +103,7 @@ def scan(folder, root):
     if not os.path.isfile(skill_md):
         raise FileNotFoundError(f"SKILL.md がありません: {folder}")
     report = {"skill": os.path.basename(os.path.normpath(folder)), "files": 0, "code_files": [], "binary_or_unread": [],
-              "links": [], "hits": [], "hidden": {}, "outside_refs": [], "scope_statement": False, "license": find_license(folder, root)}
+              "links": [], "hits": [], "hidden": {}, "outside_refs": [], "scope_statement": False, "licenses": find_licenses(folder, root)}
     for base, dirs, files in os.walk(folder):
         dirs[:] = sorted(d for d in dirs if d != ".git")
         for name in sorted(files):
@@ -141,7 +143,7 @@ def print_report(report):
     fields = report.get("frontmatter") or {}
     print(f"# {report['skill']}")
     print(f"ファイル {report['files']} / SKILL.md {report['lines']}行 / 実行可能なコード {len(report['code_files'])} / 未読 {len(report['binary_or_unread'])}")
-    print(f"ライセンス: {report['license'] or '見つからない（利用条件が不明）'}")
+    print(f"ライセンス: {', '.join(l['file'] + ' = ' + l['kind'] for l in report['licenses']) or '見つからない（利用条件が不明）'}")
     print(f"allowed-tools: {fields.get('allowed-tools', '記載なし')}")
     print(f"許可・対象範囲への言及: {'あり' if report['scope_statement'] else 'なし'}")
     for key, label in (("code_files", "コード"), ("outside_refs", "フォルダ外への参照"), ("binary_or_unread", "読めていないファイル"), ("links", "シンボリックリンク")):

@@ -80,6 +80,11 @@ def check_scripts(language):
         report = json.loads(result.stdout)
         if result.returncode != 1 or {h["rule"] for h in report["hits"]} != EXPECTED_RULES or not report["hidden"] or not report["outside_refs"]:
             problems.append(f"{language}: scan_skill.py の検出結果が想定と違います")
+        (folder / "LICENSE").write_text("MIT License", encoding="utf-8")
+        (folder / "LICENSE-CONTENT").write_text("Attribution 4.0 International", encoding="utf-8")
+        licensed = json.loads(run(ROOT / language / "external-skill-intake/scripts/scan_skill.py", folder, "--json").stdout)
+        if [item["kind"] for item in licensed["licenses"]] != ["MIT", "CC BY"]:
+            problems.append(f"{language}: 複数のライセンス文書を検出できません")
         report_file = folder / "report.md"
         report_file.write_text("7.5 AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N\n", encoding="utf-8")
         if run(cvss, "--check", report_file).returncode != 1:
