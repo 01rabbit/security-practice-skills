@@ -37,6 +37,9 @@ detection:
         Image|endswith: '\\tool.exe' # it's a comment
     filter_main_path:
         Image: 'C:\\Windows\\System32\\tool.exe'
+    filter_main_protected:
+        Image|startswith: 'C:\\Program Files (x86)\\Microsoft\\Temp\\'
+        Image|endswith: '\\update.exe'
     filter_optional_and:
         Image|endswith: '\\tool.exe'
         ParentImage: 'C:\\Windows\\System32\\parent.exe'
@@ -144,7 +147,7 @@ def check_sigma_search(language):
         "ルールがない場合と該当なしの終了コード": (empty, missing) == (2, 1),
         "親の技術IDによる検索": [item["title"] for item in by_technique["rules"]] == ["Sample A"] and by_technique["untagged_rules"] == 1,
         "キーワード検索と並び順": [item["title"] for item in by_keyword["rules"]] == ["Sample A", "Sample B"],
-        "弱い除外だけの指摘": [item["exclusion"] for item in rule["exclusions_to_review"]] == ["filter_main_name"] and len(rule["exclusions"]) == 3,
+        "弱い除外だけの指摘": [item["exclusion"] for item in rule["exclusions_to_review"]] == ["filter_main_name"] and len(rule["exclusions"]) == 4,
         "誤検知の記載の有無": [item["falsepositives_informative"] for item in by_keyword["rules"]] == [False, True],
     }
     return [f"{language}: find_sigma.py の結果が違います: {name}" for name, passed in checks.items() if not passed]

@@ -18,6 +18,8 @@ UNINFORMATIVE = {"", "unknown", "unlikely", "very unlikely", "none"}
 IMAGE_FIELDS = {"image", "parentimage", "sourceimage", "callingprocess", "processname", "newprocessname", "parentprocessname"}
 TEXT_FIELDS = {"commandline", "parentcommandline", "originalfilename", "description", "product", "company"}
 USER_WRITABLE = ("\\users\\", "\\appdata\\", "\\temp\\", "\\programdata\\", "\\downloads\\", "/tmp/", "/var/tmp/", "/home/", "/dev/shm/")
+# Folders that ordinary users normally cannot write to, although part of the path looks user-writable.
+PROTECTED_PREFIXES = ("c:\\program files\\", "c:\\program files (x86)\\", "c:\\programdata\\microsoft\\windows defender\\")
 LICENSE_NOTE = "Rules: SigmaHQ, Detection Rule License 1.1. Keep the author and the rule link when sharing, and the author in alerts."
 
 
@@ -120,7 +122,8 @@ def weakness(name, modifiers, value):
     """Name the reason why an unprivileged process could satisfy this exclusion value, or return None."""
     lowered, field = value.lower(), name.lower()
     partial = {"endswith", "contains"} & set(modifiers) or value.startswith("*")
-    if any(marker in lowered for marker in USER_WRITABLE):
+    protected = lowered.startswith(PROTECTED_PREFIXES) and not partial
+    if not protected and any(marker in lowered for marker in USER_WRITABLE):
         return "user-writable path"
     if field in IMAGE_FIELDS and partial and not re.search(r"[\\/]", lowered.strip("*\\/")):
         return "file name only"
