@@ -18,6 +18,8 @@ UNINFORMATIVE = {"", "unknown", "unlikely", "very unlikely", "none"}
 IMAGE_FIELDS = {"image", "parentimage", "sourceimage", "callingprocess", "processname", "newprocessname", "parentprocessname"}
 TEXT_FIELDS = {"commandline", "parentcommandline", "originalfilename", "description", "product", "company"}
 USER_WRITABLE = ("\\users\\", "\\appdata\\", "\\temp\\", "\\programdata\\", "\\downloads\\", "/tmp/", "/var/tmp/", "/home/", "/dev/shm/")
+# パスの一部は書き込めるように見えるが、通常は一般権限で書き込めない場所。
+PROTECTED_PREFIXES = ("c:\\program files\\", "c:\\program files (x86)\\", "c:\\programdata\\microsoft\\windows defender\\")
 LICENSE_NOTE = "ルール: SigmaHQ、Detection Rule License 1.1。共有時は作者名とリンクを、警報では作者名を残す。"
 
 
@@ -120,7 +122,8 @@ def weakness(name, modifiers, value):
     """一般権限のプロセスがこの除外値を満たせそうな理由を返す。なければNoneを返す。"""
     lowered, field = value.lower(), name.lower()
     partial = {"endswith", "contains"} & set(modifiers) or value.startswith("*")
-    if any(marker in lowered for marker in USER_WRITABLE):
+    protected = lowered.startswith(PROTECTED_PREFIXES) and not partial
+    if not protected and any(marker in lowered for marker in USER_WRITABLE):
         return "利用者が書き込めるパス"
     if field in IMAGE_FIELDS and partial and not re.search(r"[\\/]", lowered.strip("*\\/")):
         return "ファイル名だけ"
