@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,6 +62,17 @@ falsepositives:
 level: low
 """,
 }
+
+
+RETEST_CASES = {
+    "fixed": ({}, True),
+    "mitigated": ({"fix_layer": "compensating"}, False),
+    "partial": ({"variants": [{"name": "bulk", "result": "reproduced", "evidence": "v"}]}, False),
+    "not_fixed": ({"after": {"result": "reproduced", "evidence": "a", "build": "2", "reached": "r"}}, False),
+    "inconclusive": ({"deployment": ""}, False),
+}
+MAIN = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+RELATIONS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 def files_in(folder):
@@ -128,7 +140,7 @@ def check_scripts(language):
         report_file.write_text("7.5 AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N\n", encoding="utf-8")
         if run(cvss, "--check", report_file).returncode != 1:
             problems.append(f"{language}: cvss31.py が不一致を検出しません")
-    return problems + check_sigma_search(language)
+    return problems + check_sigma_search(language) + check_role_mapper(language) + check_retest(language)
 
 
 def check_sigma_search(language):
@@ -151,6 +163,65 @@ def check_sigma_search(language):
         "誤検知の記載の有無": [item["falsepositives_informative"] for item in by_keyword["rules"]] == [False, True],
     }
     return [f"{language}: find_sigma.py の結果が違います: {name}" for name, passed in checks.items() if not passed]
+
+
+def write_workbook(path):
+    """人材フレームワークと同じ構造の小さなxlsxを作る。t_0001 を全役割に置き、k_ と s_ は役割ごとに変える。"""
+    strings, sheets = [], []
+    for number, name in enumerate("①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬", 1):
+        cells = {"B5": "名称", "D5": f"役割{number}", "B6": "主な業務（例）", "D6": "業務1", "D7": "業務2", "B9": "想定される役職名等", "D9": "担当",
+                 "C54": "t_0001", "D54": "共通のタスク", "C55": f"k_{number:04}", "D55": "知識", "C56": f"s_{number:04}", "D56": "スキル"}
+        xml = "".join(f'<c r="{ref}" t="s"><v>{len(strings) + i}</v></c>' for i, ref in enumerate(cells))
+        strings += cells.values()
+        sheets.append((name, f"<worksheet {MAIN}><sheetData><row>{xml}</row></sheetData></worksheet>"))
+    with zipfile.ZipFile(path, "w") as book:
+        book.writestr("xl/sharedStrings.xml", f"<sst {MAIN}>" + "".join(f"<si><r><t>{t[:1]}</t></r><r><t>{t[1:]}</t></r><rPh><t>ヨミ</t></rPh></si>" for t in strings) + "</sst>")
+        book.writestr("xl/workbook.xml", f'<workbook {MAIN} xmlns:r="{RELATIONS}"><sheets>' + "".join(f'<sheet name="{n}" r:id="r{i}"/>' for i, (n, _) in enumerate(sheets)) + "</sheets></workbook>")
+        book.writestr("xl/_rels/workbook.xml.rels", "<Relationships>" + "".join(f'<Relationship Id="r{i}" Target="worksheets/sheet{i}.xml"/>' for i in range(len(sheets))) + "</Relationships>")
+        for i, (_, xml) in enumerate(sheets):
+            book.writestr(f"xl/worksheets/sheet{i}.xml", xml)
+
+
+def check_role_mapper(language):
+    script = ROOT / language / "security-role-mapper/scripts/map_roles.py"
+    with tempfile.TemporaryDirectory() as temporary:
+        book, sheet = Path(temporary) / "framework.xlsx", Path(temporary) / "sheet.csv"
+        write_workbook(book)
+        report = json.loads(run(script, book, "show", 3, 9, "--json").stdout)
+        template = run(script, book, "template", 3).stdout.splitlines()
+        good, partial = ("○", "△") if language == "skills-ja" else ("yes", "partial")
+        sheet.write_text("\n".join([template[0], template[1][:-1] + f"{good},3 cases", template[2][:-1] + f"{partial},", template[3]]), encoding="utf-8")
+        gap = run(script, book, "gap", sheet, "--json")
+        counts = [len(entries) for entries in json.loads(gap.stdout).values()]
+        sheet.write_text(f"{template[0]}\nk_9999,,,,{good},x\n", encoding="utf-8")
+        unknown = run(script, book, "gap", sheet).returncode
+    checks = {
+        "兼務の統合": (report["total"], report["sum_of_roles"], list(report["shared"])) == (5, 6, ["t_0001"]) and report["roles"] == {"3": "役割3", "9": "役割9"},
+        "不足と根拠の抜け": gap.returncode == 1 and counts == [1, 1, 0, 1, 1],
+        "存在しないID": unknown == 2,
+    }
+    return [f"{language}: map_roles.py の結果が違います: {name}" for name, passed in checks.items() if not passed]
+
+
+def check_retest(language):
+    script = ROOT / language / "remediation-retest/scripts/judge_retest.py"
+    base = json.loads(run(script, "--example").stdout)["findings"][0]
+    problems = []
+    with tempfile.TemporaryDirectory() as temporary:
+        record = Path(temporary) / "retest.json"
+        for status, (change, close) in RETEST_CASES.items():
+            record.write_text(json.dumps({"findings": [{**base, **change}]}), encoding="utf-8")
+            result = run(script, record, "--json")
+            verdict = json.loads(result.stdout)[0]
+            if (verdict["status"], verdict["close"], result.returncode) != (status, close, 0 if close else 1):
+                problems.append(f"{language}: judge_retest.py の判定が違います: {status}")
+        record.write_text(json.dumps({"findings": [{**base, "normal_use": [{"name": "x", "result": "broken", "evidence": "n"}]}]}), encoding="utf-8")
+        if run(script, record).returncode != 1:
+            problems.append(f"{language}: judge_retest.py が正常利用の破損を見落とします")
+        record.write_text('{"findings": [{"id": "x", "after": {"result": "ok"}}]}', encoding="utf-8")
+        if run(script, record).returncode != 2:
+            problems.append(f"{language}: judge_retest.py が不正な値を受け付けます")
+    return problems
 
 
 def main():
